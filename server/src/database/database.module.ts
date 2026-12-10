@@ -8,11 +8,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
-
 import type { Env } from '../config/env.js';
 import { DATABASE, DATABASE_POOL, type Database, type DatabasePool } from './database.js';
 import { runMigrations } from './migrations.js';
+import { createPool } from './pool.js';
 import * as schema from './schema.js';
 
 @Global()
@@ -22,14 +21,7 @@ import * as schema from './schema.js';
       provide: DATABASE_POOL,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): DatabasePool =>
-        new Pool({
-          connectionString: config.get('DATABASE_URL', { infer: true }),
-          max: 10,
-          // Fail fast when the database is down: a request (or the health check) gets an error
-          // in seconds instead of hanging on a connection that will never come.
-          connectionTimeoutMillis: 3_000,
-          idleTimeoutMillis: 30_000,
-        }),
+        createPool(config.get('DATABASE_URL', { infer: true })),
     },
     {
       provide: DATABASE,
