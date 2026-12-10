@@ -1,6 +1,6 @@
 name: CI
 
-# One npm workspace install at the root (ADR 0003); each job runs its workspace's scripts.
+# One npm workspace install at the root (ADR 0006); each job runs its workspace's scripts.
 on:
   push:
     branches: [main]
@@ -11,20 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  app:
-    name: App lint, types and tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
-      - run: npm run lint -w @ticketsplit/app
-      - run: npm run typecheck -w @ticketsplit/app
-      - run: npm run test:ci -w @ticketsplit/app
-
   packages:
     name: Packages types, tests and build
     runs-on: ubuntu-latest
@@ -38,7 +24,7 @@ jobs:
       # Every workspace under packages/.
       - run: npm run typecheck -w packages
       - run: npm run test:ci -w packages
-      # What the server runs: the compiled packages (ADR 0003).
+      # What the server and the app run: the compiled packages (ADR 0006).
       - run: npm run build:packages
 
   server:
@@ -51,7 +37,7 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      # Node runs the shared packages compiled, not from source (ADR 0003).
+      # The server reads the shared packages' dist/ (ADR 0006).
       - run: npm run build:packages
       - run: npm run lint -w @ticketsplit/server
       - run: npm run typecheck -w @ticketsplit/server

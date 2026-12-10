@@ -1,9 +1,8 @@
 {
-  "name": "ticketsplit",
+  "name": "ticketsplit-server",
   "private": true,
-  "description": "Split the restaurant bill at the table. One repository: the app, the server and their shared code (ADR 0003).",
+  "description": "The TicketSplit server and the packages it shares with the app: the split and the API contract (ADR 0006).",
   "workspaces": [
-    "app",
     "packages/*",
     "server"
   ],

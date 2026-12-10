@@ -1,0 +1,53 @@
+name: Release packages
+
+# A tag `<package>-v<version>` (contract-v1.2.0, split-core-v1.0.1) releases that package: the app
+# installs the tarball attached to the release by its URL, pinned by the integrity hash in its
+# lockfile (ADR 0006). Bump the version in the package's package.json, merge, then push the tag.
+on:
+  push:
+    tags: ['contract-v*.*.*', 'split-core-v*.*.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Read the package and version from the tag
+        run: |
+          name="${TAG%-v*}"
+          version="${TAG##*-v}"
+          declared=$(node -p "require('./packages/$name/package.json').version")
+          if [ "$declared" != "$version" ]; then
+            echo "::error::$TAG does not match packages/$name/package.json ($declared)"
+            exit 1
+          fi
+          echo "PACKAGE=$name" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run typecheck -w "packages/$PACKAGE"
+      - run: npm run test:ci -w "packages/$PACKAGE"
+      # prepack builds dist/; the tarball is what `npm install <url>` unpacks.
+      - run: npm pack -w "packages/$PACKAGE" --pack-destination "$RUNNER_TEMP"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tarball="$RUNNER_TEMP/ticketsplit-$PACKAGE-$VERSION.tgz"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ticketsplit-$PACKAGE-$VERSION.tgz"
+          gh release create "$TAG" "$tarball" --verify-tag \
+            --title "@ticketsplit/$PACKAGE $VERSION" \
+            --notes "Install: \`npm install $url\`"

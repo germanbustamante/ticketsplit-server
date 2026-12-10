@@ -1,14 +1,10 @@
 # Monthly, grouped version updates: one pull request per ecosystem, not one per dependency.
 # Its pull requests carry no ticket: whoever merges one rewords the subject with the ticket it
 # lands under, as for any commit (ADR 0002).
-#
-# The Expo SDK pins the versions of React, React Native and their native libraries
-# (`npx expo install` chose them). Bumping one alone breaks that alignment even on a
-# minor or patch (Reanimated and Worklets must match the SDK's native code), so those
-# move only with an SDK upgrade, which is its own ticket (`npx expo install --fix`).
+
 version: 2
 updates:
-  # The root manifest covers every workspace (app, packages, server: ADR 0003).
+  # The root manifest covers every workspace (packages and server: ADR 0006).
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -22,16 +18,6 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "expo"
-      - dependency-name: "expo-*"
-      - dependency-name: "@expo/*"
-      - dependency-name: "jest-expo"
-      - dependency-name: "eslint-config-expo"
-      - dependency-name: "react"
-      - dependency-name: "react-dom"
-      - dependency-name: "@types/react"
-      - dependency-name: "react-native"
-      - dependency-name: "react-native-*"
 
   # Keeps the SHA pins in .github/workflows current, with their version comments.
   - package-ecosystem: github-actions
