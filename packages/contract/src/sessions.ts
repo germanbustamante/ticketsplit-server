@@ -98,7 +98,10 @@ export type ValidCreateSessionRequest = z.output<typeof createSessionRequestSche
 
 export const createSessionResponseSchema = z.object({
   code: sessionCodeSchema,
-  /** Proves the caller is the host. Shown once: the server keeps only its hash. */
+  /**
+   * Proves the caller is the host: the Socket.IO handshake's `token`, and `Authorization: Bearer`
+   * to close the table. Shown once: the server keeps only its hash.
+   */
   hostToken: z.string(),
   expiresAt: z.iso.datetime(),
 });

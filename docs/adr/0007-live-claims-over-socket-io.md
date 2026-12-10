@@ -39,7 +39,10 @@ that drops off for a minute must come back to the right state.
 5. **A rate limit per connection**: 20 events in 10 seconds, then 429 in the acknowledgement. The
    REST throttler counts per IP, and a whole table shares one IP.
 6. **Expiry closes the room.** A claim on an expired table answers 404; the hourly purge
-   disconnects whoever is still connected to a table it deletes.
+   disconnects whoever is still connected to a table it deletes. Since `TSB-7` the host can also
+   close a table (`DELETE /sessions/:code`), and either way the room first hears `session:closed`
+   with the reason (`closed` or `expired`), so a phone tells "the host closed it" from a dropped
+   connection and does not try to reconnect.
 
 ## Consequences
 

@@ -212,6 +212,16 @@ export class SessionsService {
     });
   }
 
+  /**
+   * The host closes the table before it expires: it is deleted at once, with everything it held.
+   * Only the host may; a guest's token gets 403.
+   */
+  async close(code: string, token: string): Promise<void> {
+    const actor = await this.authenticate(code, token);
+    if (actor.kind !== 'host') throw new ForbiddenException('Only the host can close the table');
+    await this.db.delete(sessions).where(eq(sessions.code, code));
+  }
+
   /** Deletes every expired session with its lines, people and assignments. Returns their codes. */
   async purgeExpired(): Promise<string[]> {
     const purged = await this.db

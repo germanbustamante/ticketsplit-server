@@ -18,6 +18,8 @@ export const SESSION_EVENTS = {
   unclaim: 'line:unclaim',
   /** Server → clients: the session as it now stands. Sent on connect and after every change. */
   updated: 'session:updated',
+  /** Server → clients: the table is gone; the server disconnects right after sending it. */
+  closed: 'session:closed',
 } as const;
 
 /** `io(url + REALTIME_NAMESPACE, { auth })`: the table, and the host or guest token for it. */
@@ -45,6 +47,16 @@ export const unclaimLineRequestSchema = z.object({
   personId: idSchema.optional(),
 });
 export type UnclaimLineRequest = z.infer<typeof unclaimLineRequestSchema>;
+
+/**
+ * Why a table is gone: the host closed it (`DELETE /sessions/:code`), or its time ran out. A phone
+ * tells the person which, instead of showing a dropped connection.
+ */
+export const sessionClosedSchema = z.object({
+  code: sessionCodeSchema,
+  reason: z.enum(['closed', 'expired']),
+});
+export type SessionClosed = z.infer<typeof sessionClosedSchema>;
 
 /** The acknowledgement of every client event. The new state arrives as `session:updated`. */
 export const realtimeAckSchema = z.discriminatedUnion('ok', [

@@ -36,6 +36,10 @@ describe('Table sessions (e2e)', () => {
     const response = await http().post('/sessions').send(body).expect(201);
     return createSessionResponseSchema.parse(response.body);
   };
+  const close = (code: string, authorization?: string) => {
+    const call = http().delete(`/sessions/${code}`);
+    return authorization === undefined ? call : call.set('Authorization', authorization);
+  };
   const view = async (code: string): Promise<SessionView> =>
     sessionViewSchema.parse((await http().get(`/sessions/${code}`).expect(200)).body);
 
@@ -236,6 +240,52 @@ describe('Table sessions (e2e)', () => {
         .post('/sessions/AAAAAAAAAAAAAAAAAAAAAA/guests')
         .send({ displayName: 'Ana' })
         .expect(404);
+    });
+  });
+
+  describe('DELETE /sessions/:code', () => {
+    it('lets the host close the table: it is gone for everyone at once', async () => {
+      const { code, hostToken } = await open();
+
+      const response = await close(code, `Bearer ${hostToken}`).expect(204);
+
+      expect(response.text).toBe('');
+      await http().get(`/sessions/${code}`).expect(404);
+      await http().post(`/sessions/${code}/guests`).send({ displayName: 'Late' }).expect(404);
+      await close(code, `Bearer ${hostToken}`).expect(404);
+    });
+
+    it('answers 403 to a guest', async () => {
+      const { code } = await open();
+      const joined = await http().post(`/sessions/${code}/guests`).send({ personId: 'luis' });
+
+      const response = await close(code, `Bearer ${String(joined.body.guestToken)}`).expect(403);
+
+      expect(response.body).toMatchObject({
+        statusCode: 403,
+        message: 'Only the host can close the table',
+      });
+      await view(code);
+    });
+
+    it.each([
+      ['no token', undefined, 'Send the host token as Authorization: Bearer'],
+      ['another scheme', 'Basic YW5hOnNlY3JldA==', 'Send the host token as Authorization: Bearer'],
+      ['a token of another table', 'other', 'This token does not belong to this table'],
+    ])('answers 401 to %s, naming the scheme', async (_case, authorization, message) => {
+      const { code } = await open();
+      const other = await open();
+      const header = authorization === 'other' ? `Bearer ${other.hostToken}` : authorization;
+
+      const response = await close(code, header).expect(401);
+
+      expect(response.headers['www-authenticate']).toBe('Bearer');
+      expect(response.body).toMatchObject({ statusCode: 401, message });
+      await view(code);
+    });
+
+    it('answers 404 to a table that does not exist', async () => {
+      await close('AAAAAAAAAAAAAAAAAAAAAA', 'Bearer whatever').expect(404);
     });
   });
 
