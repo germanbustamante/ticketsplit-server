@@ -1,4 +1,6 @@
-import { allocate, formatCents, parseAmount } from './money';
+import { describe, expect, it } from 'vitest';
+
+import { allocate, formatCents, parseAmount } from './money.js';
 
 describe('parseAmount', () => {
   it.each([

@@ -4,7 +4,7 @@
  * from the same types and can check what the server answers. One definition, so the two sides
  * cannot drift apart.
  */
-export * from './errors';
-export * from './limits';
-export * from './sessions';
-export * from './realtime';
+export * from './errors.js';
+export * from './limits.js';
+export * from './sessions.js';
+export * from './realtime.js';

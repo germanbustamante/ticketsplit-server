@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { LIMITS } from './limits';
+import { LIMITS } from './limits.js';
 
 /** Ids of people and lines come from the host's phone: short and URL-safe. */
 export const idSchema = z
