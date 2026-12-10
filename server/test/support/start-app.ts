@@ -21,6 +21,8 @@ export class FakeClock implements Clock {
 
 export interface RunningApp {
   app: INestApplication<App>;
+  /** Where the app listens, on a free port: for clients that need a real socket (Socket.IO). */
+  url: string;
   database: StartedPostgreSqlContainer;
   clock: FakeClock;
   close(): Promise<void>;
@@ -53,10 +55,11 @@ export async function startApp({
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   app.enableShutdownHooks();
-  await app.init();
+  await app.listen(0, '127.0.0.1');
 
   return {
     app,
+    url: await app.getUrl(),
     database,
     clock,
     async close() {

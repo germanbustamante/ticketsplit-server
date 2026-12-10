@@ -1,4 +1,4 @@
-import { minutes, type ThrottlerOptions } from '@nestjs/throttler';
+import { minutes, seconds, type ThrottlerOptions } from '@nestjs/throttler';
 
 /**
  * Requests per client IP. Guests at one table usually share the restaurant's Wi-Fi, so one IP can
@@ -16,4 +16,9 @@ export const RATE_LIMITS = {
   createSession: { ttl: minutes(1), limit: 10 },
   /** Joining hands out a token; a table has at most 30 people. */
   joinSession: { ttl: minutes(1), limit: 30 },
+  /**
+   * Claims over one WebSocket connection (ADR 0007), counted per connection: a person ticks a few
+   * lines in a burst, a script ticks hundreds.
+   */
+  liveEvents: { ttl: seconds(10), limit: 20 },
 } as const satisfies Record<string, Omit<ThrottlerOptions, 'name'>>;

@@ -125,6 +125,29 @@ export const joinSessionResponseSchema = z.object({
 });
 export type JoinSessionResponse = z.infer<typeof joinSessionResponseSchema>;
 
+const anyCents = z.number().int();
+
+/**
+ * The split as the server computes it with `@ticketsplit/split-core` (ADR 0007): what every phone
+ * at the table shows, cent for cent. People appear in the same order as in `people`.
+ */
+export const sessionSplitSchema = z.object({
+  shares: z.array(
+    z.object({
+      personId: idSchema,
+      subtotalCents: anyCents,
+      tipCents: anyCents,
+      totalCents: anyCents,
+    }),
+  ),
+  linesTotalCents: anyCents,
+  unassignedCents: anyCents,
+  unassignedLineIds: z.array(idSchema),
+  tipCents: anyCents,
+  grandTotalCents: anyCents,
+});
+export type SessionSplit = z.infer<typeof sessionSplitSchema>;
+
 /** What everyone at the table sees. Never carries a token or whose device is whose. */
 export const sessionViewSchema = z.object({
   code: sessionCodeSchema,
@@ -133,9 +156,12 @@ export const sessionViewSchema = z.object({
   tip: tipSchema,
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
+  /** Grows with every change: of two views of one table, the higher version is the newer. */
+  version: z.number().int().min(0),
   /** In the order the host listed them, then guests in the order they joined. */
   people: z.array(personSchema.extend({ joined: z.boolean() })),
   lines: z.array(lineSchema),
   assignments: assignmentsSchema,
+  split: sessionSplitSchema,
 });
 export type SessionView = z.infer<typeof sessionViewSchema>;
