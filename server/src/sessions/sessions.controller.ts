@@ -13,11 +13,15 @@ import type { Response } from 'express';
 
 import { RATE_LIMITS } from '../common/rate-limits.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { SessionsGateway } from './sessions.gateway.js';
 import { SessionsService } from './sessions.service.js';
 
 @Controller('sessions')
 export class SessionsController {
-  constructor(private readonly sessions: SessionsService) {}
+  constructor(
+    private readonly sessions: SessionsService,
+    private readonly live: SessionsGateway,
+  ) {}
 
   /** 201 with the code for the QR, the host token, and `Location` pointing at the session. */
   @Post()
@@ -36,13 +40,15 @@ export class SessionsController {
     return this.sessions.view(code);
   }
 
-  /** 201 with the guest's person id and token. */
+  /** 201 with the guest's person id and token; everyone at the table sees the new person. */
   @Post(':code/guests')
   @Throttle({ default: RATE_LIMITS.joinSession })
-  join(
+  async join(
     @Param('code') code: string,
     @Body(new ZodValidationPipe(joinSessionRequestSchema)) request: JoinSessionRequest,
   ): Promise<JoinSessionResponse> {
-    return this.sessions.join(code, request);
+    const { joined, view } = await this.sessions.join(code, request);
+    this.live.publish(view);
+    return joined;
   }
 }

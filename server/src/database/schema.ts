@@ -35,6 +35,11 @@ export const sessions = pgTable(
     tip: jsonb('tip').$type<SessionTip>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /**
+     * Grows by one with every change (a guest joins, a line is claimed), under the session's row
+     * lock. Live updates carry it, so a client keeps the newest view when two arrive out of order.
+     */
+    version: integer('version').notNull().default(0),
   },
   (t) => [index('sessions_expires_at_idx').on(t.expiresAt)],
 );

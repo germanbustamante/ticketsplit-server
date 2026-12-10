@@ -100,7 +100,7 @@ describe('Table sessions (e2e)', () => {
   });
 
   describe('GET /sessions/:code', () => {
-    it('shows the bill as the host sent it', async () => {
+    it('shows the bill as the host sent it, with the split the server computes', async () => {
       const { code } = await open();
 
       expect(await view(code)).toEqual({
@@ -110,12 +110,25 @@ describe('Table sessions (e2e)', () => {
         tip: { kind: 'percent', percent: 10 },
         createdAt: '2026-12-10T20:00:00.000Z',
         expiresAt: '2026-12-11T20:00:00.000Z',
+        version: 0,
         people: [
           { id: 'ana', name: 'Ana', joined: false },
           { id: 'luis', name: 'Luis', joined: false },
         ],
         lines: bill.lines,
         assignments: { l1: { ana: 1, luis: 1 }, l2: { ana: 2 } },
+        // Beer halved, tortilla Ana's, croquettes nobody's yet; 10 % tip on what is assigned.
+        split: {
+          shares: [
+            { personId: 'ana', subtotalCents: 1450, tipCents: 145, totalCents: 1595 },
+            { personId: 'luis', subtotalCents: 250, tipCents: 25, totalCents: 275 },
+          ],
+          linesTotalCents: 2600,
+          unassignedCents: 900,
+          unassignedLineIds: ['l3'],
+          tipCents: 260,
+          grandTotalCents: 1870,
+        },
       });
     });
 
@@ -141,7 +154,9 @@ describe('Table sessions (e2e)', () => {
 
       expect(joined.personId).toBe('luis');
       expect(joined.guestToken).toHaveLength(43);
-      expect((await view(code)).people).toEqual([
+      const table = await view(code);
+      expect(table.version).toBe(1);
+      expect(table.people).toEqual([
         { id: 'ana', name: 'Ana', joined: false },
         { id: 'luis', name: 'Luis', joined: true },
       ]);

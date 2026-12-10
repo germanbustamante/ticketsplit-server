@@ -30,7 +30,14 @@ npm workspaces: `npm install` at the root installs everything (one `package-lock
     contract through `ZodValidationPipe`; time comes from the injected `Clock` (`CLOCK`), never
     `new Date()`. e2e tests start the app with `startApp()` (`test/support/`), which gives a
     `FakeClock` and can turn rate limits off.
-- `docs/adr/`: the server's decisions (0004, 0005, 0006); the product's are in the app repository.
+  - `src/sessions/sessions.gateway.ts`: live claims (`TSB-4`, ADR 0007) over Socket.IO, namespace
+    `/sessions`. The handshake carries `{ code, token }`; `line:claim` and `line:unclaim` answer an
+    acknowledgement (`RealtimeAck`); every change, joins included, broadcasts the whole
+    `SessionView` (split computed here with split-core, `version` growing under the row lock) to
+    the table's room. Anything that changes a table goes through `SessionsService`, which returns
+    the new view, and is then published with `SessionsGateway.publish()`. e2e tests connect real
+    `socket.io-client`s to `startApp()`'s `url`.
+- `docs/adr/`: the server's decisions (0004 to 0007); the product's are in the app repository.
   `docs/roadmap/`: the `TSB-1` epic.
 
 ## Commands

@@ -1,6 +1,7 @@
 import { BadRequestException, type PipeTransform } from '@nestjs/common';
-import type { ApiError } from '@ticketsplit/contract';
 import type { z } from 'zod';
+
+import { invalidRequest } from './api-error.js';
 
 /**
  * Validates a request body against its schema in the contract and hands the handler the parsed,
@@ -16,13 +17,6 @@ export class ZodValidationPipe<Schema extends z.ZodType> implements PipeTransfor
   transform(value: unknown): z.output<Schema> {
     const result = this.schema.safeParse(value);
     if (result.success) return result.data;
-    throw new BadRequestException({
-      statusCode: 400,
-      message: 'Invalid request',
-      issues: result.error.issues.map((issue) => ({
-        path: issue.path.map(String).join('.'),
-        message: issue.message,
-      })),
-    } satisfies ApiError);
+    throw new BadRequestException(invalidRequest(result.error));
   }
 }
