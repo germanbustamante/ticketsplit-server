@@ -3,25 +3,30 @@
   "version": "1.0.0",
   "private": true,
   "description": "The API contract between the app, the guest web page and the server: zod schemas and their types.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/germanbustamante/ticketsplit-server.git",
+    "directory": "packages/contract"
+  },
   "main": "./dist/index.js",
-  "types": "./src/index.ts",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "react-native": "./src/index.ts",
-      "browser": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
   "files": [
+    "dist",
     "src",
-    "dist"
+    "!src/**/*.test.ts"
   ],
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "test": "jest",
-    "test:ci": "jest --ci"
+    "test:ci": "jest --ci",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -29,6 +34,7 @@
   "devDependencies": {
     "@types/jest": "30.0.0",
     "jest": "~30.5.2",
+    "jest-util": "~30.5.1",
     "ts-jest": "^29.4.15",
     "typescript": "~6.0.3"
   },

@@ -1,6 +1,6 @@
 # ADR 0005: Table sessions and the API contract
 
-- Status: accepted
+- Status: accepted; how the contract is packaged changed with ADR 0006
 - Date: 2026-12-10
 
 ## Context
