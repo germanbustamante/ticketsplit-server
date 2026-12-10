@@ -5,10 +5,12 @@ import {
   createSessionResponseSchema,
   joinSessionResponseSchema,
   realtimeAckSchema,
+  sessionClosedSchema,
   sessionViewSchema,
   type ApiError,
   type CreateSessionRequest,
   type RealtimeAck,
+  type SessionClosed,
   type SessionView,
 } from '@ticketsplit/contract';
 import { io, type Socket } from 'socket.io-client';
@@ -44,6 +46,19 @@ interface Phone {
   until(matches: (view: SessionView) => boolean): Promise<SessionView>;
   send(event: string, body: unknown): Promise<RealtimeAck>;
 }
+
+/** What a phone hears when its table goes away: why, and then the disconnect. */
+const goodbye = (phone: Phone) =>
+  new Promise<{ closed: SessionClosed; disconnect: string }>((resolve, reject) => {
+    let closed: SessionClosed | undefined;
+    phone.socket.on(SESSION_EVENTS.closed, (payload: unknown) => {
+      closed = sessionClosedSchema.parse(payload);
+    });
+    phone.socket.on('disconnect', (disconnect) => {
+      if (closed) resolve({ closed, disconnect });
+      else reject(new Error(`disconnected (${disconnect}) without being told why`));
+    });
+  });
 
 describe('Live claims (e2e)', () => {
   let server: RunningApp;
@@ -272,6 +287,23 @@ describe('Live claims (e2e)', () => {
     });
   });
 
+  it('tells everyone at the table that the host closed it, then disconnects them', async () => {
+    const { code, hostToken } = await open();
+    const { guestToken } = await join(code, { personId: 'luis' });
+    const host = await connect(code, hostToken);
+    const luis = await connect(code, guestToken);
+    const heard = [goodbye(host), goodbye(luis)];
+
+    await http()
+      .delete(`/sessions/${code}`)
+      .set('Authorization', `Bearer ${hostToken}`)
+      .expect(204);
+
+    const expected = { closed: { code, reason: 'closed' }, disconnect: 'io server disconnect' };
+    expect(await Promise.all(heard)).toEqual([expected, expected]);
+    expect(await refusal({ code, token: guestToken })).toMatchObject({ statusCode: 404 });
+  });
+
   describe('the handshake', () => {
     it('refuses a token that is not for this table', async () => {
       const { code } = await open();
@@ -303,7 +335,7 @@ describe('Live claims (e2e)', () => {
   });
 
   // Last: moving the clock expires every table this file opened.
-  it('closes a table when its time is up: claims answer 404 and the purge disconnects', async () => {
+  it('closes a table when its time is up: claims answer 404, the purge says so and disconnects', async () => {
     const { code, hostToken } = await open();
     const host = await connect(code, hostToken);
 
@@ -313,8 +345,11 @@ describe('Live claims (e2e)', () => {
       error: { statusCode: 404 },
     });
 
-    const disconnected = new Promise<string>((resolve) => host.socket.on('disconnect', resolve));
+    const heard = goodbye(host);
     await server.app.get(SessionsPurger).purge();
-    expect(await disconnected).toBe('io server disconnect');
+    expect(await heard).toEqual({
+      closed: { code, reason: 'expired' },
+      disconnect: 'io server disconnect',
+    });
   });
 });

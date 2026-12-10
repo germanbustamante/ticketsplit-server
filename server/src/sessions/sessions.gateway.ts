@@ -16,6 +16,7 @@ import {
   realtimeAuthSchema,
   unclaimLineRequestSchema,
   type RealtimeAck,
+  type SessionClosed,
   type SessionView,
 } from '@ticketsplit/contract';
 import type { Namespace, Socket } from 'socket.io';
@@ -37,6 +38,7 @@ interface Seat {
 /** What the server sends; clients' events are handled by @SubscribeMessage and acknowledged. */
 interface ServerEvents {
   [SESSION_EVENTS.updated]: (view: SessionView) => void;
+  [SESSION_EVENTS.closed]: (closed: SessionClosed) => void;
 }
 type NoEvents = Record<string, never>;
 type SeatedSocket = Socket<NoEvents, ServerEvents, NoEvents, Seat>;
@@ -113,9 +115,15 @@ export class SessionsGateway
     this.namespace.to(room(view.code)).emit(SESSION_EVENTS.updated, view);
   }
 
-  /** Disconnects everyone at tables that no longer exist. */
-  close(codes: readonly string[]): void {
-    for (const code of codes) this.namespace.in(room(code)).disconnectSockets(true);
+  /**
+   * Tells everyone at tables that no longer exist why, then disconnects them. Packets to one socket
+   * leave in order, so `session:closed` arrives before the disconnect.
+   */
+  close(codes: readonly string[], reason: SessionClosed['reason']): void {
+    for (const code of codes) {
+      this.namespace.to(room(code)).emit(SESSION_EVENTS.closed, { code, reason });
+      this.namespace.in(room(code)).disconnectSockets(true);
+    }
   }
 
   private async seat(socket: SeatedSocket): Promise<void> {

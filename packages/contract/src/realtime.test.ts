@@ -2,6 +2,7 @@ import {
   claimLineRequestSchema,
   realtimeAckSchema,
   realtimeAuthSchema,
+  sessionClosedSchema,
   unclaimLineRequestSchema,
 } from './realtime';
 
@@ -59,5 +60,15 @@ describe('realtimeAckSchema', () => {
     const failed = { ok: false, error: { statusCode: 403, message: 'Not yours' } };
     expect(realtimeAckSchema.parse(failed)).toEqual(failed);
     expect(realtimeAckSchema.safeParse({ ok: false }).success).toBe(false);
+  });
+});
+
+describe('sessionClosedSchema', () => {
+  it.each(['closed', 'expired'])('says the table %s', (reason) => {
+    expect(sessionClosedSchema.parse({ code, reason })).toEqual({ code, reason });
+  });
+
+  it('rejects any other reason', () => {
+    expect(sessionClosedSchema.safeParse({ code, reason: 'gone' }).success).toBe(false);
   });
 });

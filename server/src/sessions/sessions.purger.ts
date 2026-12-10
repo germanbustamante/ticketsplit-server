@@ -21,7 +21,7 @@ export class SessionsPurger {
   async purge(): Promise<void> {
     try {
       const purged = await this.sessions.purgeExpired();
-      this.live.close(purged);
+      this.live.close(purged, 'expired');
       if (purged.length > 0) this.logger.log(`Purged ${purged.length} expired session(s)`);
     } catch (error) {
       // A missed run is not fatal: the next one deletes what this one could not.

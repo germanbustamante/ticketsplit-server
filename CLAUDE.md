@@ -26,7 +26,8 @@ npm workspaces: `npm install` at the root installs everything (one `package-lock
   never edit a merged one. Vitest: `src/**/*.spec.ts` (unit) and `test/**/*.e2e-spec.ts` (the real
   app on PostgreSQL in Testcontainers; Docker needed). oxlint, type-aware.
   - `src/sessions/`: table sessions (`TSB-3`, ADR 0005): `POST /sessions`, `GET /sessions/:code`,
-    `POST /sessions/:code/guests`; hourly purge of expired ones. Bodies are validated with the
+    `POST /sessions/:code/guests`, `DELETE /sessions/:code` (host only, `Authorization: Bearer`,
+    `TSB-7`); hourly purge of expired ones. Bodies are validated with the
     contract through `ZodValidationPipe`; time comes from the injected `Clock` (`CLOCK`), never
     `new Date()`. e2e tests start the app with `startApp()` (`test/support/`), which gives a
     `FakeClock` and can turn rate limits off.
@@ -35,7 +36,8 @@ npm workspaces: `npm install` at the root installs everything (one `package-lock
     acknowledgement (`RealtimeAck`); every change, joins included, broadcasts the whole
     `SessionView` (split computed here with split-core, `version` growing under the row lock) to
     the table's room. Anything that changes a table goes through `SessionsService`, which returns
-    the new view, and is then published with `SessionsGateway.publish()`. e2e tests connect real
+    the new view, and is then published with `SessionsGateway.publish()`; a table that goes away
+    is announced with `SessionsGateway.close(codes, reason)` (`session:closed`, then disconnect). e2e tests connect real
     `socket.io-client`s to `startApp()`'s `url`.
 - `docs/adr/`: the server's decisions (0004 to 0007); the product's are in the app repository.
   `docs/roadmap/`: the `TSB-1` epic.

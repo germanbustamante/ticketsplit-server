@@ -41,6 +41,7 @@ npm run lint && npm run typecheck && npm test && npm run test:e2e
 | `POST /sessions` | Publish the host's bill; returns the table code, the host token and when it expires |
 | `GET /sessions/:code` | The bill as guests see it: lines, people, who took a seat, assignments |
 | `POST /sessions/:code/guests` | Take a listed seat or join as someone new; returns a guest token |
+| `DELETE /sessions/:code` | The host closes the table (`Authorization: Bearer <hostToken>`); 204 |
 | `GET /health` | 200 when the database answers, 503 when it doesn't |
 
 Live claims go over Socket.IO, namespace `/sessions`, authenticated with the table's code and a host
