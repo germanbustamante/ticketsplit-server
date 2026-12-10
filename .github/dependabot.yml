@@ -1,0 +1,31 @@
+# Monthly, grouped version updates: one pull request per ecosystem, not one per dependency.
+# Its pull requests carry no ticket: whoever merges one rewords the subject with the ticket it
+# lands under, as for any commit (ADR 0002). Expo SDK upgrades are their own ticket
+# (`npx expo install --fix` keeps versions aligned with the SDK), so majors are ignored.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "Build(Deps)"
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Keeps the SHA pins in .github/workflows current, with their version comments.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "Build(CI)"
+    groups:
+      actions:
+        patterns: ["*"]
