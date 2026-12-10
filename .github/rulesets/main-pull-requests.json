@@ -21,7 +21,8 @@
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
           { "context": "App lint, types and tests" },
-          { "context": "Packages types, tests and build" }
+          { "context": "Packages types, tests and build" },
+          { "context": "Server lint, types and tests" }
         ]
       }
     }

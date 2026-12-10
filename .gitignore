@@ -6,4 +6,5 @@ node_modules/
 
 # Workspace build output
 packages/*/dist/
+server/dist/
 *.tsbuildinfo

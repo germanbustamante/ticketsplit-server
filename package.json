@@ -4,7 +4,8 @@
   "description": "Split the restaurant bill at the table. One repository: the app, the server and their shared code (ADR 0003).",
   "workspaces": [
     "app",
-    "packages/*"
+    "packages/*",
+    "server"
   ],
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
