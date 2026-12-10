@@ -12,7 +12,7 @@ To change one, `PUT repos/germanbustamante/ticketsplit/rulesets/{id}` with the e
 
 - `main-history`: `main` can't be deleted or force-pushed.
 - `main-pull-requests`: `main` only moves through a pull request, rebased, with
-  `App lint, types and tests` green. Approvals are 0 while the team is one person. Nobody bypasses it,
+  `App lint, types and tests` and `Packages types, tests and build` green. Approvals are 0 while the team is one person. Nobody bypasses it,
   the owner included.
 
 When the app is about to reach the stores, the release flow of fuelvo-app (`development` →
