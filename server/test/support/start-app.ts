@@ -4,6 +4,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import type { App } from 'supertest/types.js';
 
+import { configureApp } from '../../src/app.setup.js';
 import { CLOCK, type Clock } from '../../src/common/clock.js';
 
 /** A clock the test moves by hand. */
@@ -54,7 +55,7 @@ export async function startApp({
   }
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
-  app.enableShutdownHooks();
+  configureApp(app);
   await app.listen(0, '127.0.0.1');
 
   return {

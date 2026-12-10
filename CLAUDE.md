@@ -21,9 +21,11 @@ npm workspaces: `npm install` at the root installs everything (one `package-lock
 - `server/` (`@ticketsplit/server`): NestJS 12 as ESM, only for shared table sessions (ADR 0001 in
   the app repository; how it is built: ADR 0004). Relative imports end in `.js`. Configuration
   comes only from the environment, validated by `src/config/env.ts` at boot (`.env` from
-  `.env.example` for local runs). PostgreSQL via Drizzle: change `src/database/schema.ts`, then
-  `npm run db:generate` writes the next migration in `drizzle/`; migrations are applied at boot;
-  never edit a merged one. Vitest: `src/**/*.spec.ts` (unit) and `test/**/*.e2e-spec.ts` (the real
+  `.env.example` for local runs). `src/app.setup.ts` (`configureApp`) is what every running copy
+  needs beyond its modules (CORS from `CORS_ORIGINS` for REST and Socket.IO, shutdown hooks):
+  `main.ts` and `startApp()` both call it, so e2e tests run what ships. PostgreSQL via Drizzle:
+  change `src/database/schema.ts`, then `npm run db:generate` writes the next migration in
+  `drizzle/`; migrations are applied at boot; never edit a merged one. Vitest: `src/**/*.spec.ts` (unit) and `test/**/*.e2e-spec.ts` (the real
   app on PostgreSQL in Testcontainers; Docker needed). oxlint, type-aware.
   - `src/sessions/`: table sessions (`TSB-3`, ADR 0005): `POST /sessions`, `GET /sessions/:code`,
     `POST /sessions/:code/guests`, `DELETE /sessions/:code` (host only, `Authorization: Bearer`,
