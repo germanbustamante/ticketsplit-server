@@ -8,5 +8,5 @@ session, `TSB-4` claims broadcast over WebSocket, `TSB-5` the split logic shared
 | --- | --- |
 | `TSB-5` The split logic shared with the app (ADR 0003) | ✅ `packages/split-core` |
 | `TSB-2` The server and its database (ADR 0004) | ✅ NestJS 12, PostgreSQL, `/health` |
-| `TSB-3` Create, join and expire a session | |
+| `TSB-3` Create, join and expire a session (ADR 0005) | ✅ `/sessions`, `@ticketsplit/contract` |
 | `TSB-4` Claims broadcast over WebSocket | |

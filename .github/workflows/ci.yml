@@ -35,10 +35,11 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npm run typecheck -w @ticketsplit/split-core
-      - run: npm run test:ci -w @ticketsplit/split-core
-      # What the server runs: the compiled package (ADR 0003).
-      - run: npm run build -w @ticketsplit/split-core
+      # Every workspace under packages/.
+      - run: npm run typecheck -w packages
+      - run: npm run test:ci -w packages
+      # What the server runs: the compiled packages (ADR 0003).
+      - run: npm run build:packages
 
   server:
     name: Server lint, types and tests
@@ -50,6 +51,8 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      # Node runs the shared packages compiled, not from source (ADR 0003).
+      - run: npm run build:packages
       - run: npm run lint -w @ticketsplit/server
       - run: npm run typecheck -w @ticketsplit/server
       - run: npm run test:ci -w @ticketsplit/server

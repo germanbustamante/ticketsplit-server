@@ -11,6 +11,8 @@ export const envSchema = z.object({
   DATABASE_URL: z
     .url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// connection URL' })
     .describe('PostgreSQL connection URL'),
+  /** How long a table session lives. Long enough for the longest sobremesa, short enough to forget it. */
+  SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(48).default(24),
 });
 
 export type Env = z.infer<typeof envSchema>;

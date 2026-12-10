@@ -8,7 +8,14 @@ describe('validateEnv', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       DATABASE_URL,
+      SESSION_TTL_HOURS: 24,
     });
+  });
+
+  it.each(['0', '49', '1.5'])('keeps a session between 1 and 48 whole hours, not %s', (hours) => {
+    expect(() => validateEnv({ DATABASE_URL, SESSION_TTL_HOURS: hours })).toThrow(
+      /SESSION_TTL_HOURS/,
+    );
   });
 
   it('reads the port from its string form', () => {
