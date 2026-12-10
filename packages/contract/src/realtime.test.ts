@@ -1,10 +1,12 @@
+import { describe, expect, it } from 'vitest';
+
 import {
   claimLineRequestSchema,
   realtimeAckSchema,
   realtimeAuthSchema,
   sessionClosedSchema,
   unclaimLineRequestSchema,
-} from './realtime';
+} from './realtime.js';
 
 const code = 'AAAAAAAAAAAAAAAAAAAAAA';
 

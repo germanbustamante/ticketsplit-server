@@ -3,5 +3,5 @@
  * screen (ADR 0003): money in integer cents, the bill and how it divides. Pure TypeScript: no
  * React, no Expo, no Node APIs, no dependencies.
  */
-export * from './bill';
-export * from './money';
+export * from './bill.js';
+export * from './money.js';

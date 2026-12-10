@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import {
   assignLineTo,
   computeSplit,
@@ -6,7 +8,7 @@ import {
   toggleEveryone,
   toggleParticipant,
   type Bill,
-} from './bill';
+} from './bill.js';
 
 const people = [
   { id: 'ana', name: 'Ana' },

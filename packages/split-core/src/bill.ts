@@ -1,4 +1,4 @@
-import { allocate, type Cents } from './money';
+import { allocate, type Cents } from './money.js';
 
 export interface Person {
   id: string;

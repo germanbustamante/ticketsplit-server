@@ -1,10 +1,12 @@
+import { describe, expect, it } from 'vitest';
+
 import {
   createSessionRequestSchema,
   joinSessionRequestSchema,
   sessionCodeSchema,
   type CreateSessionRequest,
-} from './sessions';
-import { LIMITS } from './limits';
+} from './sessions.js';
+import { LIMITS } from './limits.js';
 
 const bill = (overrides: Partial<CreateSessionRequest> = {}): CreateSessionRequest => ({
   title: '  Bar Manolo  ',

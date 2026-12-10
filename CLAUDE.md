@@ -12,10 +12,10 @@ npm workspaces: `npm install` at the root installs everything (one `package-lock
 
 - `packages/split-core/` (`@ticketsplit/split-core`): money in integer cents (`allocate` is
   cent-exact, `parseAmount`, `formatCents`), the bill and `computeSplit`, shared with the app so
-  both reach the same cent. Pure TS, no dependencies; Jest tests next to each file.
+  both reach the same cent. Pure TS, no dependencies; Vitest tests next to each file.
 - `packages/contract/` (`@ticketsplit/contract`): the API contract (ADR 0005), zod schemas for
   every request and response between the app, the guest web page and the server, with `LIMITS`.
-- Both packages ship compiled: `exports` points at `dist/` (CommonJS and declarations), so
+- Both packages ship compiled: `exports` points at `dist/` (ES modules and declarations), so
   `npm run build:packages` comes before the server's typecheck, tests or start, and again after
   changing a package. They reach the app as releases (below), never by copying.
 - `server/` (`@ticketsplit/server`): NestJS 12 as ESM, only for shared table sessions (ADR 0001 in

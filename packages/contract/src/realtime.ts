@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { apiErrorSchema } from './errors';
-import { LIMITS } from './limits';
-import { idSchema, sessionCodeSchema } from './sessions';
+import { apiErrorSchema } from './errors.js';
+import { LIMITS } from './limits.js';
+import { idSchema, sessionCodeSchema } from './sessions.js';
 
 /**
  * Live claims (ADR 0007): a Socket.IO connection to the `/sessions` namespace, authenticated in the

@@ -31,9 +31,14 @@ one copy: a drift there is money (ADR 0003) or a broken request.
    matches the package's version, runs the package's tests, builds it and attaches the
    `npm pack` tarball to a release. The app depends on the tarball's URL; `package-lock.json`
    records its integrity hash, so an install can never take different bytes.
-4. **Packages ship compiled.** `dist/` holds CommonJS and declaration files, and `exports` points
-   every consumer there. Metro, Jest and `tsc` in the app read them like any library; the source
-   condition of ADR 0003 only made sense inside one workspace.
+4. **Packages ship compiled.** `dist/` holds ES modules and declaration files, and `exports`
+   points every consumer there. Metro, Jest and `tsc` in the app read them like any library; the
+   source condition of ADR 0003 only made sense inside one workspace.
+   - *Amended 2026-12-10 (`TSB-9`):* they shipped CommonJS until `contract` 2.0.0 and
+     `split-core` 2.0.0. A CommonJS `contract` `require`d zod while its consumers imported it, so
+     each consumer loaded both of zod's builds: about 540 KB more in the guest web page, before
+     compression. Both consumers (Metro and the ESM server) take ES modules; Jest in the app
+     transforms them like the rest of `node_modules` it compiles.
 5. Each repository has its own CI, ruleset and Dependabot. Tickets keep their prefixes: `TSA-N`
    issues live in `ticketsplit`, `TSB-N` issues in `ticketsplit-server`; one board shows both.
 

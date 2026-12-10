@@ -1,7 +1,8 @@
 {
   "name": "@ticketsplit/split-core",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "description": "Money in integer cents and the bill split, shared by the app and the server.",
   "repository": {
     "type": "git",
@@ -24,22 +25,12 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
-    "test": "jest",
-    "test:ci": "jest --ci",
+    "test": "vitest run",
+    "test:ci": "vitest run",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@types/jest": "30.0.0",
-    "jest": "~30.5.2",
-    "jest-util": "~30.5.1",
-    "ts-jest": "^29.4.15",
-    "typescript": "~6.0.3"
-  },
-  "jest": {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
-    "roots": [
-      "<rootDir>/src"
-    ]
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   }
 }
