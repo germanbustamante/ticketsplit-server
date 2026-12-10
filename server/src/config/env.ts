@@ -13,7 +13,28 @@ export const envSchema = z.object({
     .describe('PostgreSQL connection URL'),
   /** How long a table session lives. Long enough for the longest sobremesa, short enough to forget it. */
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(48).default(24),
+  /**
+   * The browser origins that may call the server: the guest page's (`TSA-21`). Comma-separated,
+   * exact origins only. Empty, the default, allows none: a browser page can't read our answers.
+   */
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((list) =>
+      list
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().refine(isOrigin, 'must be origins such as https://example.com'))),
 });
+
+/** `scheme://host[:port]` and nothing else: no path, no trailing slash, no wildcard. */
+function isOrigin(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (url.protocol === 'https:' || url.protocol === 'http:') && url.origin === value;
+}
 
 export type Env = z.infer<typeof envSchema>;
 

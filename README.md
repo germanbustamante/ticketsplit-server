@@ -48,6 +48,9 @@ Live claims go over Socket.IO, namespace `/sessions`, authenticated with the tab
 or guest token (ADR 0007): clients send `line:claim` / `line:unclaim` and everyone at the table
 receives `session:updated`, the whole table with the split and a version.
 
+Browsers may call both only from the origins in `CORS_ORIGINS` (the guest page's, `TSA-21`);
+tokens travel in headers and the handshake, never in cookies.
+
 ## Status
 
 Tracked as `TSB-N` tickets in this repository's issues and on the TicketSplit board

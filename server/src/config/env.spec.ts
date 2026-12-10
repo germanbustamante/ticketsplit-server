@@ -9,6 +9,7 @@ describe('validateEnv', () => {
       PORT: 3000,
       DATABASE_URL,
       SESSION_TTL_HOURS: 24,
+      CORS_ORIGINS: [],
     });
   });
 
@@ -40,6 +41,25 @@ describe('validateEnv', () => {
     expect(issues).toMatch(/^PORT:/m);
     expect(issues).toMatch(/^NODE_ENV:/m);
     expect(issues).toMatch(/^DATABASE_URL: must be a postgres:\/\/ connection URL/m);
+  });
+
+  it('reads the allowed browser origins as a list', () => {
+    expect(
+      validateEnv({
+        DATABASE_URL,
+        CORS_ORIGINS: ' https://ticketsplit.app, http://localhost:8081 ,',
+      }).CORS_ORIGINS,
+    ).toEqual(['https://ticketsplit.app', 'http://localhost:8081']);
+  });
+
+  it.each([
+    '*',
+    'https://ticketsplit.app/',
+    'https://ticketsplit.app/t',
+    'ticketsplit.app',
+    'ftp://x.y',
+  ])('takes only exact origins, not %s', (origin) => {
+    expect(() => validateEnv({ DATABASE_URL, CORS_ORIGINS: origin })).toThrow(/CORS_ORIGINS/);
   });
 
   it('requires the database URL', () => {
